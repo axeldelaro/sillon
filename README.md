@@ -1,17 +1,16 @@
-# Sillon — Studio Musical, Playlists & Téléchargement Audio
+# Sillon — Studio Musical, Playlists & Téléchargement Audio (`yt-dlp` intégré)
 
-Site Web hébergé directement sur **GitHub Pages** et distribution des binaires pré-compilés (**Windows `.exe`** et **Android `.apk`**) via **GitHub Releases** (aucune compilation sur GitHub).
+Stockage des binaires pré-compilés (**Windows `.exe`** et **Android `.apk`**) via **GitHub Releases** et page Web hébergée sur **GitHub Pages** (zéro workflow de compilation sur GitHub).
 
 ## Accès rapide
 
-- **Application Web (GitHub Pages)** : https://axeldelaro.github.io/sillon/
-- **Téléchargements (GitHub Releases v1.0.0)** : https://github.com/axeldelaro/sillon/releases/tag/v1.0.0
+- **Page Web (GitHub Pages)** : https://axeldelaro.github.io/sillon/
+- **Binaires pré-compilés (Release `v2.0.0`)** : https://github.com/axeldelaro/sillon/releases/tag/v2.0.0
 
-## Binaires disponibles (Release `v1.0.0`)
+## Les 3 plateformes indépendantes
 
-| Fichier | Plateforme | Description |
+| Plateforme | Fichier (Release `v2.0.0`) | Autonomie |
 | :--- | :--- | :--- |
-| `Sillon.apk` | Android 8–15 | Application Android native (recherche d'artistes, discographies, suggestions infinies, playlists locales, import Spotify/Deezer, paroles LRCLIB, lecteur audio & pont Sillon Web) |
-| `Sillon.exe` | Windows 10/11 | Application bureau native Windows (`yt-dlp` embarqué, téléchargement MP3/M4A/FLAC/OPUS, pochettes & tags ID3v2.3, playlists Spotify/Deezer, scan du disque) |
-| `SillonWeb.exe` | Windows 10/11 | Serveur Web local + pont mobile Wi-Fi / QR Code pour piloter les téléchargements depuis un navigateur ou `Sillon.apk` |
-| `Sillon-Windows-Complet.zip` | Windows 10/11 | Pack portable complet incluant `Sillon.exe`, `SillonWeb.exe`, `tools/ffmpeg.exe` et `tools/yt-dlp.exe` |
+| **Android** | `Sillon.apk` (`104,91 Mo`) | **100 % autonome** : `yt-dlp` + Python + `FFmpeg` embarqués nativement dans l'APK (`arm64-v8a` / `armeabi-v7a`). Téléchargement MP3/M4A/FLAC/OPUS directement sur le téléphone, zéro PC requis. |
+| **Windows** | `Sillon.exe` (`22,13 Mo`) / `Sillon-Windows-Complet.zip` (`111,67 Mo`) | **100 % autonome** : `yt-dlp` + `FFmpeg` intégrés, scan du disque, playlists Spotify/Deezer, pochettes carrées et tags ID3v2.3. |
+| **Web** | `https://axeldelaro.github.io/sillon/` + `SillonWeb.exe` (`30,73 Mo`) | La page statique GitHub Pages gère en autonomie la recherche d'artistes, discographies, suggestions infinies, playlists locales `.m3u8`, aperçus 30 s et paroles synchronisées LRCLIB. Pour exécuter `yt-dlp` côté serveur web sans PC, déployez le `Dockerfile` fourni sur Render / Hugging Face Spaces / Railway (ou lancez `SillonWeb.exe`). |

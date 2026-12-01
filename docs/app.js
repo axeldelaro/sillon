@@ -1,32 +1,32 @@
 /* Sillon GitHub Pages — 100% Static Standalone Web App (Deezer JSONP + LRCLIB + LocalStorage Playlists + GitHub Releases + Optional SillonWeb Local Bridge) */
 
-const RELEASE_BASE = "https://github.com/axeldelaro/sillon/releases/download/v1.0.0";
-const RELEASES_PAGE = "https://github.com/axeldelaro/sillon/releases/tag/v1.0.0";
+const RELEASE_BASE = "https://github.com/axeldelaro/sillon/releases/download/v2.0.0";
+const RELEASES_PAGE = "https://github.com/axeldelaro/sillon/releases/tag/v2.0.0";
 
 const RELEASE_FILES = [
   {
     id: "apk",
-    badge: "Android 8–15",
+    badge: "Android 8–15 · 100 % autonome",
     featured: true,
     title: "Sillon.apk",
-    size: "11,08 Mo",
-    desc: "Application Android native : recherche d'artistes, discographies, suggestions infinies, playlists locales Room, import Spotify/Deezer, paroles synchronisées LRCLIB, lecteur audio et téléchargement MP3 via SillonWeb.",
+    size: "104,91 Mo",
+    desc: "Application Android 100 % indépendante avec yt-dlp + Python + FFmpeg embarqués directement sur le téléphone (aucun PC requis) : téléchargement MP3/M4A/FLAC/OPUS, pochettes, tags, playlists Spotify/Deezer/YouTube, suggestions infinies et paroles LRCLIB.",
     url: `${RELEASE_BASE}/Sillon.apk`,
-    cta: "Télécharger l'APK Android",
+    cta: "Télécharger Sillon.apk (autonome)",
   },
   {
     id: "win-zip",
-    badge: "Windows · Pack complet",
+    badge: "Windows · Pack autonome complet",
     featured: true,
     title: "Sillon-Windows-Complet.zip",
     size: "111,67 Mo",
-    desc: "Pack portable complet prêt à décompresser : contient Sillon.exe, SillonWeb.exe ainsi que FFmpeg et yt-dlp pré-configurés dans le dossier tools/.",
+    desc: "Pack portable Windows prêt à décompresser : contient Sillon.exe, SillonWeb.exe ainsi que FFmpeg et yt-dlp pré-configurés dans le dossier tools/.",
     url: `${RELEASE_BASE}/Sillon-Windows-Complet.zip`,
     cta: "Télécharger le pack Windows",
   },
   {
     id: "win-exe",
-    badge: "Windows 10/11",
+    badge: "Windows 10/11 · Autonome",
     featured: false,
     title: "Sillon.exe",
     size: "22,13 Mo",
@@ -36,11 +36,11 @@ const RELEASE_FILES = [
   },
   {
     id: "web-exe",
-    badge: "Windows · Serveur Web & LAN",
+    badge: "Web · Serveur autonome",
     featured: false,
     title: "SillonWeb.exe",
     size: "30,73 Mo",
-    desc: "Lance Sillon Web localement sur http://localhost:8742 et sur votre Wi-Fi (QR code) pour connecter votre téléphone ou l'APK Android.",
+    desc: "Application Web complète avec yt-dlp intégré (à lancer localement ou via l'image Docker fournie sur Render / Hugging Face Spaces pour un hébergement 24/7 indépendant).",
     url: `${RELEASE_BASE}/SillonWeb.exe`,
     cta: "Télécharger SillonWeb.exe",
   },
@@ -444,9 +444,9 @@ function renderAppsView() {
   stage.innerHTML = `
     <div style="max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:20px;">
       <div>
-        <div class="kicker">GitHub Releases · v1.0.0</div>
-        <div class="empty-headline">Télécharger Sillon pour Windows &amp; Android</div>
-        <div class="empty-sub">Binaires pré-compilés hébergés directement sur GitHub (aucune compilation requise). Installez sur votre PC ou votre téléphone en un clic.</div>
+        <div class="kicker">GitHub Releases · v2.0.0</div>
+        <div class="empty-headline">3 plateformes indépendantes avec yt-dlp intégré</div>
+        <div class="empty-sub">Binaires pré-compilés stockés sur GitHub (aucune compilation sur GitHub). Android (.apk) et Windows (.exe) fonctionnent 100 % seuls avec yt-dlp + FFmpeg embarqués.</div>
       </div>
 
       <div class="apps-grid">

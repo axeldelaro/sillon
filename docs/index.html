@@ -176,19 +176,19 @@
       </section>
 
       <section class="setting-group">
-        <div class="setting-label">Serveur local SillonWeb (optionnel)</div>
+        <div class="setting-label">Backend Web Sillon (Cloud Docker / Render / Local)</div>
         <div class="engine-card">
           <div class="toggle-desc" style="margin-top:0;">
-            La page GitHub Pages fonctionne en autonomie pour la recherche, les fiches artistes, les suggestions infinies, les playlists, les aperçus et les paroles.<br /><br />
-            Si vous lancez <strong>SillonWeb.exe</strong> sur votre PC, saisissez son adresse ci-dessous (ex. <span class="mono">http://localhost:8742</span>) pour activer le téléchargement MP3/FLAC complet et l'import Spotify directement depuis cette page.
+            GitHub Pages est un hébergeur 100 % statique (sans exécution Python/yt-dlp). La page fonctionne ici en autonomie pour la recherche d'artistes, discographies, suggestions infinies, playlists, aperçus et paroles.<br /><br />
+            Pour activer aussi le téléchargement MP3/FLAC complet directement depuis cette page web, indiquez l'URL de votre instance <strong>Sillon Web</strong> (déployée sur Render / Hugging Face Spaces via Docker, ou lancée avec <span class="mono">SillonWeb.exe</span>).
           </div>
-          <input type="text" class="text-input mono" id="serverUrlInput" placeholder="http://localhost:8742" />
+          <input type="text" class="text-input mono" id="serverUrlInput" placeholder="https://votre-sillon-web.onrender.com ou http://localhost:8742" />
           <div style="display:flex;gap:8px;">
             <button class="btn-primary" id="testServerBtn" style="flex:1;justify-content:center;">Connecter &amp; tester</button>
             <button class="btn-ghost" id="clearServerBtn">Déconnecter</button>
           </div>
           <div class="engine-row">
-            <span>Statut pont PC</span>
+            <span>Statut backend Web</span>
             <span class="mono" id="bridgeStatusLabel">Autonome (GitHub Pages)</span>
           </div>
         </div>
