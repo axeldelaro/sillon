@@ -6,13 +6,13 @@ const RELEASES_PAGE = "https://github.com/axeldelaro/sillon/releases/tag/v2.0.0"
 const RELEASE_FILES = [
   {
     id: "apk",
-    badge: "Android 8–15 · 100 % autonome",
+    badge: "Android 8–15 · v2.0.1 (100 % autonome)",
     featured: true,
     title: "Sillon.apk",
-    size: "104,91 Mo",
-    desc: "Application Android 100 % indépendante avec yt-dlp + Python + FFmpeg embarqués directement sur le téléphone (aucun PC requis) : téléchargement MP3/M4A/FLAC/OPUS, pochettes, tags, playlists Spotify/Deezer/YouTube, suggestions infinies et paroles LRCLIB.",
+    size: "104,83 Mo",
+    desc: "Application Android 100 % indépendante avec yt-dlp 2026.11.23 + Python 3.12 + FFmpeg embarqués directement sur le téléphone (aucun PC requis, correctif HTTP 403 inclus) : téléchargement MP3/M4A/FLAC/OPUS, pochettes, tags, playlists Spotify/Deezer/YouTube, suggestions infinies et paroles LRCLIB.",
     url: `${RELEASE_BASE}/Sillon.apk`,
-    cta: "Télécharger Sillon.apk (autonome)",
+    cta: "Télécharger Sillon.apk v2.0.1",
   },
   {
     id: "win-zip",
