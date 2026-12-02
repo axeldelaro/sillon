@@ -1,16 +1,15 @@
-# Sillon — Studio Musical, Playlists & Téléchargement Audio (`yt-dlp` intégré)
+﻿# Sillon v3.0.0 — Studio Musical Autonome (Android & Windows)
 
-Stockage des binaires pré-compilés (**Windows `.exe`** et **Android `.apk`**) via **GitHub Releases** et page Web hébergée sur **GitHub Pages** (zéro workflow de compilation sur GitHub).
+Stockage des binaires pré-compilés (**Android `.apk`** et **Windows `.exe`**) via **GitHub Releases** (aucune compilation sur GitHub, système Web retiré).
 
-## Accès rapide
+## Téléchargements (`v3.0.0`)
 
-- **Page Web (GitHub Pages)** : https://axeldelaro.github.io/sillon/
-- **Binaires pré-compilés (Release `v2.0.0`)** : https://github.com/axeldelaro/sillon/releases/tag/v2.0.0
+- **Page de téléchargement rapide** : https://axeldelaro.github.io/sillon/
+- **Release GitHub `v3.0.0`** : https://github.com/axeldelaro/sillon/releases/tag/v3.0.0
 
-## Les 3 plateformes indépendantes
-
-| Plateforme | Fichier (Release `v2.0.0`) | Autonomie |
+| Plateforme | Fichier | Détails |
 | :--- | :--- | :--- |
-| **Android** | `Sillon.apk` (`v2.0.1`, `104,83 Mo`) | **100 % autonome** : `yt-dlp 2026.11.23` + Python 3.12 + `FFmpeg` embarqués nativement dans l'APK (`arm64-v8a` / `armeabi-v7a`, correctif HTTP 403 inclus). Téléchargement MP3/M4A/FLAC/OPUS directement sur le téléphone, zéro PC requis. |
-| **Windows** | `Sillon.exe` (`22,13 Mo`) / `Sillon-Windows-Complet.zip` (`111,67 Mo`) | **100 % autonome** : `yt-dlp` + `FFmpeg` intégrés, scan du disque, playlists Spotify/Deezer, pochettes carrées et tags ID3v2.3. |
-| **Web** | `https://axeldelaro.github.io/sillon/` + `SillonWeb.exe` (`30,73 Mo`) | La page statique GitHub Pages gère en autonomie la recherche d'artistes, discographies, suggestions infinies, playlists locales `.m3u8`, aperçus 30 s et paroles synchronisées LRCLIB. Pour exécuter `yt-dlp` côté serveur web sans PC, déployez le `Dockerfile` fourni sur Render / Hugging Face Spaces / Railway (ou lancez `SillonWeb.exe`). |
+| **Android (Recommandé)** | `Sillon-arm64.apk` (`63,57 Mo`) | APK allégé `arm64-v8a` avec `yt-dlp 2026.11.23` + Python 3.12 + `FFmpeg` embarqués. Android Auto, Bluetooth autoradio (AVRCP), recherche Deezer + SoundCloud + YouTube, Mode Flow, écoute intégrale, téléchargements parallèles en arrière-plan, égaliseur 5 bandes, paroles `.lrc` hors ligne, éditeur de tags/pochettes et synchro `.sillon`. |
+| **Android (Universel)** | `Sillon-universal.apk` (`105,06 Mo`) | Version universelle `arm64-v8a` + `armeabi-v7a` pour anciens appareils 32 bits. |
+| **Windows (Pack complet)** | Sillon-Windows-Complet.zip ($zipSizeFr) | Pack portable prêt à décompresser (`Sillon.exe v3.0.0` + `tools/ffmpeg.exe` + `tools/yt-dlp.exe`). |
+| **Windows (Exécutable seul)** | `Sillon.exe` (`22,23 Mo`) | Logiciel bureau autonome avec recherche Deezer + SoundCloud + YouTube, Mode Flow, écoute intégrale, égaliseur 5 bandes, paroles `.lrc` hors ligne, éditeur de tags/pochettes et synchro `.sillon`. |
