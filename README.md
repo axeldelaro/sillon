@@ -1,15 +1,15 @@
-﻿# Sillon v4.1.0 — Android & Windows
+﻿# MARVIN v5.0.0 — Android & Windows
 
 Stockage des binaires pré-compilés (**Android `.apk`** et **Windows `.exe`**) via **GitHub Releases** (aucune compilation sur GitHub).
 
-## Téléchargements (`v4.1.0`)
+## Téléchargements (`v5.0.0`)
 
 - **Page de téléchargement** : https://axeldelaro.github.io/sillon/
-- **Release GitHub `v4.1.0`** : https://github.com/axeldelaro/sillon/releases/tag/v4.1.0
+- **Release GitHub `v5.0.0`** : https://github.com/axeldelaro/sillon/releases/tag/v5.0.0
 
 | Plateforme | Fichier | Détails |
 | :--- | :--- | :--- |
-| **Android (Recommandé)** | `Sillon-arm64.apk` (`64,02 Mo`) | APK allégé `arm64-v8a` (`v4.1.0`) : interface minimaliste sans mention de marque tierce, recherche unifiée ultra-rapide (Titres, Artistes, Albums, Playlists) en 2 vagues non-bloquantes avec cache RAM, Flow instantané, import de profils et playlists publics + téléchargement groupé 1 clic, paroles pré-chargées, pochettes 120 FPS, Android Auto & Bluetooth voiture, égaliseur 5 bandes et synchro `.sillon`. |
-| **Android (Universel)** | `Sillon-universal.apk` (`105,51 Mo`) | Version universelle `arm64-v8a` + `armeabi-v7a` pour anciens appareils 32 bits. |
-| **Windows (Pack complet)** | `Sillon-Windows-Complet.zip` (`81,67 Mo`) | Pack portable prêt à décompresser (`Sillon.exe v4.1.0` + `tools/ffmpeg.exe` + `tools/yt-dlp.exe`). |
-| **Windows (Exécutable seul)** | `Sillon.exe` (`22,57 Mo`) | Logiciel bureau Windows avec interface minimaliste sans mention de marque tierce, recherche parallèle instantanée avec cache RAM, Accueil parallèle `2×` plus rapide, import de profils publics + téléchargement 1 clic, Flow pré-chargé, paroles pré-chargées, raccourcis clavier, égaliseur 5 bandes et synchro `.sillon`. |
+| **Android (Recommandé)** | `Marvin-arm64.apk` (`64,54 Mo`) | APK allégé `arm64-v8a` (`v5.0.0`) : identité MARVIN avec logo adaptatif, interface sombre OLED 2026 + couleur adaptative par pochette + scrubber forme d'onde tactile, batterie optimisée (zéro réveil CPU écran éteint, DSP audio à la demande, worker paresseux, `START_NOT_STICKY`), Lire ensuite + gestes de glissement, Radio du titre, Mode Hors-ligne, playlists épinglées, paroles cliquables, Mode Conduite, Bilan d'écoute, Android Auto & Bluetooth voiture, et mise à jour transparente sans perte de données. |
+| **Android (Universel)** | `Marvin-universal.apk` (`106,02 Mo`) | Version universelle `arm64-v8a` + `armeabi-v7a` pour anciens appareils 32 bits. |
+| **Windows (Pack complet)** | `Marvin-Windows-Complet.zip` (`81,79 Mo`) | Pack portable prêt à décompresser (`Marvin.exe v5.0.0` + `tools/ffmpeg.exe` + `tools/yt-dlp.exe`). |
+| **Windows (Exécutable seul)** | `Marvin.exe` (`22,69 Mo`) | Logiciel bureau Windows MARVIN : migration automatique des données existantes, design OLED 2026 + ambiance pochette + scrubber forme d'onde 56 barres, recherche unifiée instantanée, Lire ensuite, Radio du titre, Mode Hors-ligne, playlists épinglées, file d'attente glisser-déposer, paroles cliquables, Bilan d'écoute, raccourcis `?` et profils `.marvin` (compatibles `.sillon`). |
