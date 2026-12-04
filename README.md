@@ -1,15 +1,15 @@
-﻿# MARVIN v7.1.0 — Android & Windows
+﻿# MARVIN v7.2.0 — Android & Windows
 
-Stockage des binaires pré-compilés (**Android `.apk`** et **Windows `.exe`**) via **GitHub Releases** (aucune compilation sur GitHub).
+Distribution des binaires pré-compilés (**Android `.apk`** et **Windows `.exe`**) via **GitHub Releases** (aucune compilation sur GitHub).
 
-## Téléchargements (`v7.1.0`)
+## Téléchargements (`v7.2.0`)
 
-- **Page de téléchargement** : https://axeldelaro.github.io/sillon/
-- **Release GitHub `v7.1.0`** : https://github.com/axeldelaro/sillon/releases/tag/v7.1.0
+- **Portail de téléchargement** : https://axeldelaro.github.io/sillon/
+- **Release GitHub `v7.2.0`** : https://github.com/axeldelaro/sillon/releases/tag/v7.2.0
 
 | Plateforme | Fichier | Détails |
 | :--- | :--- | :--- |
-| **Android (Recommandé)** | `Marvin-arm64.apk` (`64,84 Mo`) | APK allégé `arm64-v8a` (`v7.1.0`) : **comptes synchronisés chiffrés de bout en bout** Android ↔ Windows (gratuit, sans quota, zéro fichier d'export : connexion par simple pseudo et mot de passe, synchro automatique en arrière-plan, récupération à distance par clé de secours ou question secrète), **Session Jam** collaborative, **Normalisation du volume temps réel** (`DynamicsProcessing` MBC + limiteur `-1 dB`), 6 catalogues unifiés, aléatoire équilibré, Mixs automatiques, Sync Wi-Fi et Android Auto. |
-| **Android (Universel)** | `Marvin-universal.apk` (`106,33 Mo`) | Version universelle `arm64-v8a` + `armeabi-v7a` pour anciens appareils 32 bits. |
-| **Windows (Pack complet)** | `Marvin-Windows-Complet.zip` (`82,03 Mo`) | Pack portable prêt à décompresser (`Marvin.exe v7.1.0` + `tools/ffmpeg.exe` + `tools/yt-dlp.exe`). |
-| **Windows (Exécutable seul)** | `Marvin.exe` (`22,93 Mo`) | Logiciel bureau Windows MARVIN (`v7.1.0`) : **comptes synchronisés chiffrés de bout en bout** Android ↔ Windows par simple pseudo et mot de passe (sans fichier d'export), **Session Jam** collaborative locale (QR code SVG + code court + votes stables), **Normalisation du volume temps réel** Web Audio (lazy `AudioContext`), 6 catalogues unifiés, aléatoire équilibré, Mixs automatiques, Sync hors-ligne et design OLED 2026. |
+| **Android (Recommandé)** | `Marvin-arm64.apk` (`64,84 Mo`) | Version `arm64-v8a` (`v7.2.0`) : interface obsidienne/claire raffinée, barre de navigation à indicateur actif, typographie et textes français unifiés, **comptes synchronisés chiffrés** Android ↔ Windows (sans fichier d'export), **Session Jam**, normalisation du volume temps réel, égaliseur 5 bandes, recherche multi-catalogues, aléatoire équilibré, Mode Conduite et Android Auto. |
+| **Android (Universel)** | `Marvin-universal.apk` (`106,33 Mo`) | Version universelle `arm64-v8a` + `armeabi-v7a` pour smartphones 32 bits plus anciens. |
+| **Windows (Pack complet)** | `Marvin-Windows-Complet.zip` (`82,03 Mo`) | Pack portable prêt à décompresser (`Marvin.exe v7.2.0` + dossier `tools/` complet). |
+| **Windows (Exécutable seul)** | `Marvin.exe` (`22,93 Mo`) | Mise à jour directe de l'application bureau Windows (`v7.2.0`) : design obsidienne/clair affiné, bordures fines, micro-interactions, modales à fond flouté, textes français homogènes, comptes synchronisés chiffrés Android ↔ Windows, Session Jam et normalisation audio temps réel. |

@@ -3,103 +3,163 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MARVIN v7.1.0 — Android &amp; Windows</title>
+  <meta name="theme-color" content="#08090C" />
+  <title>MARVIN v7.2.0 — Android &amp; Windows</title>
   <link rel="icon" type="image/png" href="./favicon.png" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div class="page">
-    <header class="header">
-      <div class="brand">
-        <img class="brand-logo" src="./marvin-logo.png" alt="MARVIN" width="30" height="30" />
-        <span class="brand-name">MARVIN</span>
-        <span class="pill mono">v7.1.0</span>
-      </div>
-      <a class="link-subtle mono" href="https://github.com/axeldelaro/sillon/releases/tag/v7.1.0" target="_blank" rel="noopener">GitHub Releases</a>
-    </header>
+    <div class="header-wrap">
+      <header class="header">
+        <a class="brand" href="#top">
+          <img class="brand-logo" src="./marvin-logo.png" alt="MARVIN" width="30" height="30" />
+          <span class="brand-name">MARVIN</span>
+          <span class="pill mono">v7.2.0</span>
+        </a>
+        <nav class="header-nav" aria-label="Liens">
+          <a class="link-subtle" href="#telechargements">Téléchargements</a>
+          <a class="link-subtle" href="#voiture">Voiture</a>
+          <a class="link-subtle mono" href="https://github.com/axeldelaro/sillon/releases/tag/v7.2.0" target="_blank" rel="noopener">Releases</a>
+        </nav>
+      </header>
+    </div>
 
-    <main class="container">
+    <main class="container" id="top">
       <section class="hero">
-        <h1>Votre musique sur Android et Windows, sans compromis.</h1>
+        <div class="hero-eyebrow">
+          <span class="hero-dot" aria-hidden="true"></span>
+          <span>Android 8–15 &amp; Windows 10 / 11</span>
+        </div>
+        <h1>Votre musique, libre et synchronisée.</h1>
         <p class="lead">
-          <strong>Comptes MARVIN synchronisés et chiffrés de bout en bout</strong> (gratuits, sans quota, zéro fichier d'export : simple connexion <em>pseudo + mot de passe</em> entre Android et Windows avec récupération du mot de passe à distance),
-          <strong>Session Jam</strong> collaborative par QR code et code court sur réseau local,
-          <strong>normalisation du volume temps réel</strong>, 6 catalogues unifiés, vrai mode aléatoire équilibré par artiste,
-          Mixs automatiques, Sync hors-ligne Wi-Fi, design sombre OLED 2026 et <strong>Android Auto</strong>.
+          Une expérience d'écoute haute précision sur mobile et bureau : compte chiffré sans quota
+          entre Android et Windows, écoute collaborative en direct et bibliothèque hors ligne.
         </p>
       </section>
 
-      <section class="grid">
-        <article class="card featured">
-          <div class="card-top">
-            <span class="badge accent">Android 8–15 · Recommandé</span>
-            <span class="mono size">64,84 Mo</span>
-          </div>
-          <h2>Marvin-arm64.apk</h2>
-          <p>
-            Version <span class="mono">v7.1.0</span> (<span class="mono">arm64-v8a</span>) : compte synchronisé chiffré Android ↔ Windows
-            par simple pseudo et mot de passe (sans fichier d'export, synchro automatique en arrière-plan + bouton « Synchroniser maintenant »),
-            Mode Jam collaboratif, normalisation temps réel sans saturation, 6 catalogues unifiés, aléatoire équilibré et Android Auto.
-          </p>
-          <a class="btn primary" href="https://github.com/axeldelaro/sillon/releases/download/v7.1.0/Marvin-arm64.apk">
-            Télécharger Marvin-arm64.apk
-          </a>
-        </article>
-
-        <article class="card featured">
-          <div class="card-top">
-            <span class="badge">Windows 10 / 11 · Pack complet</span>
-            <span class="mono size" id="winZipSize">82,03 Mo</span>
-          </div>
-          <h2>Marvin-Windows-Complet.zip</h2>
-          <p>
-            Pack prêt à décompresser incluant <span class="mono">Marvin.exe v7.1.0</span> et le dossier
-            <span class="mono">tools/</span>. Compte synchronisé chiffré Android ↔ Windows par pseudo et mot de passe (sans fichier d'export),
-            Mode Jam collaboratif (QR code SVG + code court + votes stables), normalisation temps réel Web Audio, 6 catalogues unifiés et Sync hors-ligne.
-          </p>
-          <a class="btn primary" href="https://github.com/axeldelaro/sillon/releases/download/v7.1.0/Marvin-Windows-Complet.zip">
-            Télécharger le pack Windows
-          </a>
-        </article>
-
-        <article class="card">
-          <div class="card-top">
-            <span class="badge">Android · Universel 64 + 32 bits</span>
-            <span class="mono size">106,33 Mo</span>
-          </div>
-          <h2>Marvin-universal.apk</h2>
-          <p>
-            Pour anciens téléphones Android 32 bits (<span class="mono">armeabi-v7a</span> + <span class="mono">arm64-v8a</span>).
-            Strictement identique à la version ARM64.
-          </p>
-          <a class="btn secondary" href="https://github.com/axeldelaro/sillon/releases/download/v7.1.0/Marvin-universal.apk">
-            Télécharger Marvin-universal.apk
-          </a>
-        </article>
-
-        <article class="card">
-          <div class="card-top">
-            <span class="badge">Windows · Exécutable seul</span>
-            <span class="mono size">22,93 Mo</span>
-          </div>
-          <h2>Marvin.exe</h2>
-          <p>
-            Mise à jour directe de l'exécutable Windows si vous possédez déjà le dossier <span class="mono">tools/</span>.
-          </p>
-          <a class="btn secondary" href="https://github.com/axeldelaro/sillon/releases/download/v7.1.0/Marvin.exe">
-            Télécharger Marvin.exe
-          </a>
-        </article>
+      <section class="pillars" aria-label="Points clés">
+        <div class="pillar">
+          <div class="pillar-title">Compte synchronisé</div>
+          <p class="pillar-desc">Connexion par simple pseudo et mot de passe entre Android et Windows, chiffrée de bout en bout, sans fichier d'export.</p>
+        </div>
+        <div class="pillar">
+          <div class="pillar-title">Session Jam en direct</div>
+          <p class="pillar-desc">Invitez vos proches sur le même réseau Wi-Fi par QR code ou code court pour proposer et voter, sans rien installer.</p>
+        </div>
+        <div class="pillar">
+          <div class="pillar-title">Audio maîtrisé</div>
+          <p class="pillar-desc">Normalisation du volume en temps réel, égaliseur 5 bandes, fondu enchaîné, paroles synchronisées et aléatoire équilibré.</p>
+        </div>
+        <div class="pillar">
+          <div class="pillar-title">Hors ligne &amp; Voiture</div>
+          <p class="pillar-desc">Téléchargement haute qualité, synchronisation Wi-Fi automatique, Mode Conduite et prise en charge Android Auto.</p>
+        </div>
       </section>
 
-      <section class="notes">
+      <section id="telechargements">
+        <div class="section-kicker">Versions recommandées</div>
+        <div class="grid-primary">
+          <article class="card featured">
+            <div class="card-top">
+              <div class="card-platform">
+                <span class="platform-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="6" y="2" width="12" height="20" rx="2.5"/>
+                    <line x1="12" y1="18" x2="12.01" y2="18"/>
+                  </svg>
+                </span>
+                <span class="badge accent">Android · Recommandé</span>
+              </div>
+              <span class="mono size" id="arm64Size">64,84 Mo</span>
+            </div>
+            <h2>Marvin-arm64.apk</h2>
+            <p>
+              Pour la grande majorité des smartphones Android modernes (<span class="mono">arm64-v8a</span>).
+              Compte synchronisé chiffré, Session Jam, normalisation temps réel, recherche multi-catalogues, Mode Conduite et Android Auto.
+            </p>
+            <a class="btn primary" href="https://github.com/axeldelaro/sillon/releases/download/v7.2.0/Marvin-arm64.apk">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12m0 0l-5-5m5 5l5-5M5 20h14"/>
+              </svg>
+              <span>Télécharger pour Android</span>
+            </a>
+          </article>
+
+          <article class="card featured">
+            <div class="card-top">
+              <div class="card-platform">
+                <span class="platform-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="3" width="20" height="14" rx="2"/>
+                    <line x1="8" y1="21" x2="16" y2="21"/>
+                    <line x1="12" y1="17" x2="12" y2="21"/>
+                  </svg>
+                </span>
+                <span class="badge accent">Windows 10 / 11 · Pack complet</span>
+              </div>
+              <span class="mono size" id="winZipSize">82,03 Mo</span>
+            </div>
+            <h2>Marvin-Windows-Complet.zip</h2>
+            <p>
+              Pack portable prêt à décompresser incluant <span class="mono">Marvin.exe</span> et tous ses composants audio.
+              Synchronisation transparente avec Android, Session Jam, normalisation Web Audio, égaliseur 5 bandes et bibliothèque locale.
+            </p>
+            <a class="btn primary" href="https://github.com/axeldelaro/sillon/releases/download/v7.2.0/Marvin-Windows-Complet.zip">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12m0 0l-5-5m5 5l5-5M5 20h14"/>
+              </svg>
+              <span>Télécharger pour Windows</span>
+            </a>
+          </article>
+        </div>
+
+        <div class="section-kicker" style="margin-top:26px;">Autres téléchargements</div>
+        <div class="grid-secondary">
+          <article class="card">
+            <div class="card-top">
+              <span class="badge">Android · Universel 64 + 32 bits</span>
+              <span class="mono size" id="univSize">106,33 Mo</span>
+            </div>
+            <h2>Marvin-universal.apk</h2>
+            <p>
+              Compatible avec les smartphones Android 32 bits plus anciens (<span class="mono">armeabi-v7a</span> et <span class="mono">arm64-v8a</span>).
+              Strictement identique à la version ARM64.
+            </p>
+            <a class="btn secondary" href="https://github.com/axeldelaro/sillon/releases/download/v7.2.0/Marvin-universal.apk">
+              Télécharger Marvin-universal.apk
+            </a>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <span class="badge">Windows · Mise à jour directe</span>
+              <span class="mono size" id="exeSize">22,93 Mo</span>
+            </div>
+            <h2>Marvin.exe</h2>
+            <p>
+              Exécutable seul pour mettre à jour votre installation Windows si vous disposez déjà du dossier <span class="mono">tools/</span>.
+            </p>
+            <a class="btn secondary" href="https://github.com/axeldelaro/sillon/releases/download/v7.2.0/Marvin.exe">
+              Télécharger Marvin.exe
+            </a>
+          </article>
+        </div>
+      </section>
+
+      <section class="notes" id="voiture">
         <h3>Voiture &amp; Android Auto</h3>
         <ul>
-          <li><strong>Bluetooth sans câble</strong> : fonctionne directement dès la connexion Bluetooth (commandes au volant, affichage titre/artiste/pochette, micro-fondu sans clic, normalisation du volume et reprise du dernier morceau), complété par le <strong>Mode Conduite</strong> intégré.</li>
-          <li><strong>Android Auto</strong> : onglets <em>Flow</em>, <em>Bibliothèque</em>, <em>Playlists</em> (incluant <em>En boucle</em> &amp; <em>Récemment ajoutés</em>) et <em>Tendances</em> + recherche vocale. Pour un APK installé hors Play Store, activez une fois <em>Sources inconnues</em> dans Paramètres Android Auto &rarr; appuyez 10 fois sur <em>Version</em> &rarr; menu &#8942; &rarr; <em>Paramètres développeur</em>.</li>
+          <li><strong>Bluetooth sans câble</strong> : lecture immédiate dès la connexion avec commandes au volant, affichage titre, artiste et pochette, micro-fondu sans clic, normalisation du volume et reprise automatique.</li>
+          <li><strong>Android Auto</strong> : onglets <em>Flow</em>, <em>Bibliothèque</em>, <em>Playlists</em> (incluant <em>En boucle</em> et <em>Récemment ajoutés</em>) et <em>Tendances</em> avec recherche vocale. Pour un APK installé hors boutique officielle, activez une fois <em>Sources inconnues</em> dans Paramètres Android Auto &rarr; appuyez 10 fois sur <em>Version</em> &rarr; menu &#8942; &rarr; <em>Paramètres développeur</em>.</li>
         </ul>
       </section>
     </main>
+
+    <footer class="footer">
+      <span>MARVIN <span class="mono">v7.2.0</span> · Android &amp; Windows</span>
+      <a class="link-subtle" href="https://github.com/axeldelaro/sillon/releases" target="_blank" rel="noopener">Historique des versions</a>
+    </footer>
   </div>
 </body>
 </html>
