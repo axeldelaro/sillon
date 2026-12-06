@@ -1,15 +1,16 @@
-﻿# MARVIN v7.2.0 — Android & Windows
+﻿# MARVIN v8.0.0 — Android arm64 & Windows
 
 Distribution des binaires pré-compilés (**Android `.apk`** et **Windows `.exe`**) via **GitHub Releases** (aucune compilation sur GitHub).
 
-## Téléchargements (`v7.2.0`)
+## Téléchargements (`v8.0.0`)
 
 - **Portail de téléchargement** : https://axeldelaro.github.io/sillon/
-- **Release GitHub `v7.2.0`** : https://github.com/axeldelaro/sillon/releases/tag/v7.2.0
+- **Release GitHub `v8.0.0` (Android arm64)** : https://github.com/axeldelaro/sillon/releases/tag/v8.0.0
+- **Release GitHub `v7.2.0` (Windows & Universel)** : https://github.com/axeldelaro/sillon/releases/tag/v7.2.0
 
 | Plateforme | Fichier | Détails |
 | :--- | :--- | :--- |
-| **Android (Recommandé)** | `Marvin-arm64.apk` (`64,84 Mo`) | Version `arm64-v8a` (`v7.2.0`) : interface obsidienne/claire raffinée, barre de navigation à indicateur actif, typographie et textes français unifiés, **comptes synchronisés chiffrés** Android ↔ Windows (sans fichier d'export), **Session Jam**, normalisation du volume temps réel, égaliseur 5 bandes, recherche multi-catalogues, aléatoire équilibré, Mode Conduite et Android Auto. |
-| **Android (Universel)** | `Marvin-universal.apk` (`106,33 Mo`) | Version universelle `arm64-v8a` + `armeabi-v7a` pour smartphones 32 bits plus anciens. |
-| **Windows (Pack complet)** | `Marvin-Windows-Complet.zip` (`82,03 Mo`) | Pack portable prêt à décompresser (`Marvin.exe v7.2.0` + dossier `tools/` complet). |
-| **Windows (Exécutable seul)** | `Marvin.exe` (`22,93 Mo`) | Mise à jour directe de l'application bureau Windows (`v7.2.0`) : design obsidienne/clair affiné, bordures fines, micro-interactions, modales à fond flouté, textes français homogènes, comptes synchronisés chiffrés Android ↔ Windows, Session Jam et normalisation audio temps réel. |
+| **Android (Recommandé — v8.0.0)** | `Marvin-arm64.apk` (`64,88 Mo`) | Version `arm64-v8a` (`v8.0.0`) : refonte visuelle intégrale obsidienne OLED & clair architectural — carte héroïque *Mon Flow* à ondes acoustiques, mini-lecteur vitré adaptatif flottant, lecteur plein écran à sélecteur *Lecture · Paroles · File*, pochette animée et dock vitré, pages artistes plein cadre et playlists cinématiques, grille de genres dégradée, champs sur mesure (`MarvinTextField`) et réglages studio groupés. |
+| **Windows (Pack complet — v7.2.0)** | `Marvin-Windows-Complet.zip` (`82,03 Mo`) | Pack portable prêt à décompresser (`Marvin.exe v7.2.0` + dossier `tools/` complet). |
+| **Windows (Exécutable seul — v7.2.0)** | `Marvin.exe` (`22,93 Mo`) | Mise à jour directe de l'application bureau Windows (`v7.2.0`). |
+| **Android (Universel — v7.2.0)** | `Marvin-universal.apk` (`106,33 Mo`) | Version `arm64-v8a` + `armeabi-v7a` pour smartphones 32 bits plus anciens. |
