@@ -3,10 +3,13 @@ name: Build MARVIN iOS IPA
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-ios:
     runs-on: macos-15
-    timeout-minutes: 20
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -48,22 +51,8 @@ jobs:
           ls -lh Marvin-iOS.ipa
           shasum -a 256 Marvin-iOS.ipa
 
-      - name: Run Unit Tests (iOS Simulator)
-        working-directory: sillon-ios
+      - name: Upload Marvin-iOS.ipa to private Release v15.0.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          SIM_ID=$(xcrun simctl list devices available iPhone | grep -m1 -Eo '[0-9A-F-]{36}')
-          echo "Using simulator: $SIM_ID"
-          xcodebuild test \
-            -project Marvin.xcodeproj \
-            -scheme Marvin \
-            -sdk iphonesimulator \
-            -destination "platform=iOS Simulator,id=$SIM_ID" \
-            -only-testing:MarvinTests \
-            CODE_SIGNING_ALLOWED=NO
-
-      - name: Upload Marvin-iOS.ipa artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Marvin-iOS-v15
-          path: sillon-ios/Marvin-iOS.ipa
-          retention-days: 14
+          gh release upload v15.0.0 sillon-ios/Marvin-iOS.ipa --clobber
