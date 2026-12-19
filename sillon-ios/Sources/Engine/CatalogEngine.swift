@@ -257,7 +257,12 @@ public actor CatalogEngine {
             let shift = seeds.count > 1 ? (pageSeed % seeds.count) : 0
             let rotated = Array(seeds[shift...] + seeds[..<shift]).prefix(3)
             for s in rotated {
-                let aid = s.artistId ?? (await findArtistId(named: s.artist))
+                let aid: String?
+                if let existing = s.artistId, !existing.isEmpty {
+                    aid = existing
+                } else {
+                    aid = await findArtistId(named: s.artist)
+                }
                 if let aid {
                     candidates += await fetchArtistRadio(artistId: aid, hideExplicit: hideExplicit)
                 }
