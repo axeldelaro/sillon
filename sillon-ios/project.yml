@@ -1,0 +1,72 @@
+name: Marvin
+options:
+  bundleIdPrefix: fr.studio
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "16.0"
+  generateEmptyDirectories: false
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "15.0.0"
+    CURRENT_PROJECT_VERSION: "31"
+    PRODUCT_NAME: "Marvin"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    SUPPORTS_MACCATALYST: "NO"
+    ENABLE_BITCODE: "NO"
+
+targets:
+  Marvin:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: Sources
+      - path: Resources
+        excludes:
+          - Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.studio.sillon
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+    info:
+      path: Resources/Info.plist
+      properties:
+        CFBundleDisplayName: MARVIN
+        CFBundleShortVersionString: "15.0.0"
+        CFBundleVersion: "31"
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UIApplicationSupportsIndirectInputEvents: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIBackgroundModes:
+          - audio
+          - bluetooth-central
+          - bluetooth-peripheral
+        NSBluetoothAlwaysUsageDescription: "MARVIN utilise le Bluetooth pour découvrir et synchroniser les Sessions Jam à proximité sans Wi-Fi ni compte."
+        NSBluetoothPeripheralUsageDescription: "MARVIN diffuse votre Session Jam en Bluetooth aux téléphones proches."
+        NSLocalNetworkUsageDescription: "MARVIN utilise le réseau local pour les Sessions Jam collaboratives."
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+
+  MarvinTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: Tests
+    dependencies:
+      - target: Marvin
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.studio.sillon.tests
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
