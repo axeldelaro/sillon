@@ -19,8 +19,11 @@ public struct UInt256: Equatable, Comparable {
     public init(bigEndianBytes data: Data) {
         let padded = data.count >= 32 ? Array(data.suffix(32)) : (Array(repeating: UInt8(0), count: 32 - data.count) + Array(data))
         func u64(_ i: Int) -> UInt64 {
-            (UInt64(padded[i]) << 56) | (UInt64(padded[i+1]) << 48) | (UInt64(padded[i+2]) << 40) | (UInt64(padded[i+3]) << 32) |
-            (UInt64(padded[i+4]) << 24) | (UInt64(padded[i+5]) << 16) | (UInt64(padded[i+6]) << 8) | UInt64(padded[i+7])
+            var v: UInt64 = 0
+            for j in 0..<8 {
+                v = (v << 8) | UInt64(padded[i + j])
+            }
+            return v
         }
         self.w3 = u64(0); self.w2 = u64(8); self.w1 = u64(16); self.w0 = u64(24)
     }

@@ -56,7 +56,7 @@ public final class WifiJamServer: ObservableObject {
         qrImage = nil
     }
 
-    private func handleConnection(_ conn: NWConnection) {
+    nonisolated private func handleConnection(_ conn: NWConnection) {
         conn.start(queue: .global(qos: .userInitiated))
         conn.receive(minimumIncompleteLength: 1, maximumLength: 65536) { [weak self] data, _, _, _ in
             guard let self, let data, let reqStr = String(data: data, encoding: .utf8) else {
@@ -72,7 +72,7 @@ public final class WifiJamServer: ObservableObject {
         }
     }
 
-    private func routeHttpRequest(_ raw: String) async -> Data {
+    nonisolated private func routeHttpRequest(_ raw: String) async -> Data {
         let lines = raw.components(separatedBy: "\r\n")
         let parts = (lines.first ?? "").split(separator: " ")
         guard parts.count >= 2 else { return httpResponse(status: "400 Bad Request", contentType: "text/plain", body: Data()) }
@@ -113,7 +113,7 @@ public final class WifiJamServer: ObservableObject {
         return httpResponse(status: "404 Not Found", contentType: "text/plain", body: Data("Not Found".utf8))
     }
 
-    private func queryParam(_ name: String, from qs: String) -> String {
+    nonisolated private func queryParam(_ name: String, from qs: String) -> String {
         for pair in qs.split(separator: "&") {
             let kv = pair.split(separator: "=", maxSplits: 1)
             if kv.count == 2 && String(kv[0]) == name {
@@ -123,7 +123,7 @@ public final class WifiJamServer: ObservableObject {
         return ""
     }
 
-    private func httpResponse(status: String, contentType: String, body: Data) -> Data {
+    nonisolated private func httpResponse(status: String, contentType: String, body: Data) -> Data {
         var header = "HTTP/1.1 \(status)\r\n"
         header += "Content-Type: \(contentType)\r\n"
         header += "Content-Length: \(body.count)\r\n"
