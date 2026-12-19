@@ -1,4 +1,5 @@
 import AVFoundation
+import Combine
 import Foundation
 import SwiftUI
 import UIKit
@@ -31,15 +32,20 @@ public final class MarvinViewModel: ObservableObject {
     @Published public var repeatMode: Int = 0 // 0=off, 1=all, 2=one
     @Published public var syncedLyrics: [LyricLine] = []
     @Published public var plainLyrics: String = ""
+    @Published public var canvasVideoUrl: URL? = nil
+    @Published public var cloudSession: CloudSessionCredentials? = nil
+    @Published public var lastRecoveryCode: String? = nil
     @Published public var toastMessage: String? = nil
 
     // Engines
     public let player = AudioPlayerEngine()
     public let bleJam = BleJamManager()
+    public let wifiJam = WifiJamServer()
     private var unshuffledQueue: [TrackItem] = []
     private var resumePositions: [String: Double] = [:]
     private var playbackToken: Int = 0
     private var quizPlayer = AVPlayer()
+    private var cancellables = Set<AnyCancellable>()
 
     private let storeDir: URL
 
@@ -56,13 +62,20 @@ public final class MarvinViewModel: ObservableObject {
         SmartOfflineCache.shared.setBudgetMb(settings.smartOfflineBudgetMb)
         player.setPlaybackSpeed(settings.playbackSpeed)
         player.setCrossfadeSec(settings.crossfadeSec)
+        applyActiveRouteProfile(routeKey: player.activeRouteKey, routeName: player.activeRouteName)
 
         player.onTrackEnded = { [weak self] in self?.playNext(fromEnded: true, crossfade: false) }
         player.onCrossfadeTrigger = { [weak self] in self?.playNext(fromEnded: false, crossfade: true) }
         player.onRemoteNext = { [weak self] in self?.playNext(fromEnded: false, crossfade: false) }
         player.onRemotePrev = { [weak self] in self?.playPrevious() }
+        player.onAudioRouteChanged = { [weak self] key, name in
+            self?.applyActiveRouteProfile(routeKey: key, routeName: name)
+        }
 
         setupBleJamCallbacks()
+        player.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &cancellables)
+        bleJam.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &cancellables)
+        wifiJam.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &cancellables)
         Task { await loadInitialCatalog() }
     }
 
@@ -207,6 +220,7 @@ public final class MarvinViewModel: ObservableObject {
         currentTrack = track
         syncedLyrics = []
         plainLyrics = ""
+        canvasVideoUrl = nil
         playbackToken += 1
         let myToken = playbackToken
         player.isLoading = true
@@ -275,6 +289,14 @@ public final class MarvinViewModel: ObservableObject {
                 if myToken == self.playbackToken {
                     self.syncedLyrics = lyr.synced
                     self.plainLyrics = lyr.plain
+                }
+            }
+
+            // Background: Portrait Video Canvas fetch
+            if settings.canvasVideoEnabled && !track.isLiveRadio && !track.isPodcast {
+                let cUrl = await MultiSourceStreamResolver.shared.resolveCanvasVideoUrl(for: track)
+                if myToken == self.playbackToken {
+                    self.canvasVideoUrl = cUrl
                 }
             }
 
@@ -407,8 +429,55 @@ public final class MarvinViewModel: ObservableObject {
         savePersistedState()
     }
 
+    public func applyActiveRouteProfile(routeKey: String, routeName: String) {
+        let profile = settings.audioDeviceProfiles[routeKey]
+            ?? AudioDeviceProfile(deviceKey: routeKey, deviceName: routeName)
+        player.applyAudioProfile(profile)
+    }
+
+    public func updateActiveAudioProfile(_ mutate: (inout AudioDeviceProfile) -> Void) {
+        let key = player.activeRouteKey
+        var prof = settings.audioDeviceProfiles[key]
+            ?? AudioDeviceProfile(deviceKey: key, deviceName: player.activeRouteName)
+        mutate(&prof)
+        settings.audioDeviceProfiles[key] = prof
+        player.applyAudioProfile(prof)
+        savePersistedState()
+    }
+
+    public func importExternalPlaylist(name: String, tracks: [TrackItem]) {
+        guard !tracks.isEmpty else { return }
+        let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        playlists.append(UserPlaylist(name: clean.isEmpty ? "Playlist importée" : clean, tracks: tracks))
+        savePersistedState()
+        showToast("Playlist importée (\(tracks.count) titres)")
+        Task { await pushCloudAccountSilently() }
+    }
+
+    public func startFullJamHosting(sharedControls: Bool) {
+        let host = settings.accountPseudo.isEmpty ? UIDevice.current.name : settings.accountPseudo
+        bleJam.startHosting(hostName: host, sharedControls: sharedControls)
+        wifiJam.start(shortCode: bleJam.hostShortCode)
+    }
+
+    public func stopFullJamHosting() {
+        bleJam.stopHosting()
+        wifiJam.stop()
+    }
+
+    public func createCloudAccount(pseudo: String, password: String) async -> Bool {
+        guard let res = await CloudVaultSync.createAccount(pseudo: pseudo, password: password, playlists: playlists) else {
+            return false
+        }
+        cloudSession = res.session
+        lastRecoveryCode = res.recoveryCode
+        settings.accountPseudo = res.session.pseudo
+        savePersistedState()
+        return true
+    }
+
     public func syncCloudAccount(pseudo: String, password: String) async -> Bool {
-        guard let synced = await CloudVaultReader.pullLibrary(pseudo: pseudo, password: password) else {
+        guard let synced = await CloudVaultSync.loginAndPull(pseudo: pseudo, password: password) else {
             return false
         }
         for pl in synced.playlists {
@@ -421,9 +490,33 @@ public final class MarvinViewModel: ObservableObject {
                 playlists.append(pl)
             }
         }
-        settings.accountPseudo = synced.pseudo
+        cloudSession = synced.session
+        settings.accountPseudo = synced.session.pseudo
         savePersistedState()
         return true
+    }
+
+    public func pushCloudAccountNow() async -> Bool {
+        guard var sess = cloudSession else { return false }
+        sess.rev += 1
+        let ok = await CloudVaultSync.pushLibrary(session: sess, playlists: playlists)
+        if ok {
+            cloudSession = sess
+            savePersistedState()
+        }
+        return ok
+    }
+
+    public func pushCloudAccountSilently() async {
+        guard cloudSession != nil, !settings.offlineMode else { return }
+        _ = await pushCloudAccountNow()
+    }
+
+    public func logoutCloudAccount() {
+        cloudSession = nil
+        lastRecoveryCode = nil
+        settings.accountPseudo = ""
+        savePersistedState()
     }
 
     // MARK: - Blind Test Isolated Audio Helper
@@ -501,6 +594,8 @@ public final class MarvinViewModel: ObservableObject {
             resp["ok"] = true
             return resp
         }
+        wifiJam.buildStateDict = bleJam.buildCompactHostState
+        wifiJam.onRpcCommand = bleJam.onHostRpcCommand
     }
 
     // MARK: - Taste Profile & Stats
@@ -539,6 +634,7 @@ public final class MarvinViewModel: ObservableObject {
         var favoriteRadios: [RadioStation]
         var podcastSubs: [PodcastShow]
         var stats: ListeningStats
+        var cloudSession: CloudSessionCredentials?
     }
 
     private func savePersistedState() {
@@ -548,7 +644,8 @@ public final class MarvinViewModel: ObservableObject {
             followedArtists: followedArtists,
             favoriteRadios: favoriteRadios,
             podcastSubs: podcastSubs,
-            stats: stats
+            stats: stats,
+            cloudSession: cloudSession
         )
         let url = storeDir.appendingPathComponent("marvin_state_v15.json")
         if let data = try? JSONEncoder().encode(bundle) {
@@ -566,5 +663,6 @@ public final class MarvinViewModel: ObservableObject {
         favoriteRadios = bundle.favoriteRadios
         podcastSubs = bundle.podcastSubs
         stats = bundle.stats
+        cloudSession = bundle.cloudSession
     }
 }

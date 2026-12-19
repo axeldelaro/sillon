@@ -4,6 +4,7 @@ import SwiftUI
 public struct HomeTabView: View {
     @EnvironmentObject var vm: MarvinViewModel
     @Binding var activeSheet: ActiveSheet?
+    @Binding var showDrivingMode: Bool
 
     private var greeting: String {
         let h = Calendar.current.component(.hour, from: Date())
@@ -29,13 +30,31 @@ public struct HomeTabView: View {
                                 .foregroundStyle(p.textPrimary)
                         }
                         Spacer()
-                        Button { activeSheet = .settings } label: {
-                            Image(systemName: "gearshape.fill")
-                                .font(.title3)
-                                .foregroundStyle(p.textPrimary)
-                                .frame(width: 40, height: 40)
-                                .background(p.surface)
-                                .clipShape(Circle())
+                        HStack(spacing: 8) {
+                            Button { showDrivingMode = true } label: {
+                                Image(systemName: "car.fill")
+                                    .font(.subheadline)
+                                    .foregroundStyle(p.textPrimary)
+                                    .frame(width: 38, height: 38)
+                                    .background(p.surface)
+                                    .clipShape(Circle())
+                            }
+                            Button { activeSheet = .recognize } label: {
+                                Image(systemName: "mic.fill")
+                                    .font(.subheadline)
+                                    .foregroundStyle(p.accent)
+                                    .frame(width: 38, height: 38)
+                                    .background(p.surface)
+                                    .clipShape(Circle())
+                            }
+                            Button { activeSheet = .settings } label: {
+                                Image(systemName: "gearshape.fill")
+                                    .font(.subheadline)
+                                    .foregroundStyle(p.textPrimary)
+                                    .frame(width: 38, height: 38)
+                                    .background(p.surface)
+                                    .clipShape(Circle())
+                            }
                         }
                     }
 
@@ -57,6 +76,9 @@ public struct HomeTabView: View {
                             let jamActive = vm.bleJam.isHosting || vm.bleJam.connectedHostName != nil
                             hubChip(title: jamActive ? "Jam Actif" : "Jam", icon: "dot.radiowaves.left.and.right", highlight: jamActive) {
                                 activeSheet = .jam
+                            }
+                            hubChip(title: vm.isEnglish ? "Import" : "Importer", icon: "square.and.arrow.down", highlight: false) {
+                                activeSheet = .importPlaylist
                             }
                         }
                     }
@@ -430,6 +452,7 @@ public struct AlbumDetailView: View {
 // MARK: - Tab 3: Playlists
 public struct PlaylistsTabView: View {
     @EnvironmentObject var vm: MarvinViewModel
+    @Binding var activeSheet: ActiveSheet?
     @State private var showCreateAlert = false
     @State private var newName = ""
 
@@ -457,8 +480,13 @@ public struct PlaylistsTabView: View {
             .navigationTitle("Playlists")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { showCreateAlert = true } label: {
-                        Image(systemName: "plus")
+                    HStack(spacing: 14) {
+                        Button { activeSheet = .importPlaylist } label: {
+                            Image(systemName: "square.and.arrow.down")
+                        }
+                        Button { showCreateAlert = true } label: {
+                            Image(systemName: "plus")
+                        }
                     }
                 }
             }

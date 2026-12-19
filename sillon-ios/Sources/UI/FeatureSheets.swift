@@ -399,7 +399,7 @@ public struct JamSheet: View {
                                 }
 
                             if vm.bleJam.isHosting {
-                                VStack(alignment: .leading, spacing: 8) {
+                                VStack(alignment: .leading, spacing: 10) {
                                     Text("Code : \(vm.bleJam.hostShortCode)")
                                         .font(.title3.bold().monospaced()).foregroundStyle(p.accent)
                                     Text(vm.bleJam.hostStatusText).font(.caption).foregroundStyle(p.success)
@@ -407,17 +407,33 @@ public struct JamSheet: View {
                                         Text("Invités : \(vm.bleJam.hostGuests.joined(separator: ", "))")
                                             .font(.caption).foregroundStyle(p.textPrimary)
                                     }
+                                    if vm.wifiJam.isRunning, let qr = vm.wifiJam.qrImage {
+                                        Divider().overlay(p.textMuted.opacity(0.25))
+                                        Text("QR Code Wi-Fi (invités sans l'app)").font(.caption.weight(.bold)).foregroundStyle(p.textSecondary)
+                                        HStack {
+                                            Spacer()
+                                            Image(uiImage: qr)
+                                                .interpolation(.none)
+                                                .resizable()
+                                                .scaledToFit()
+                                                .frame(width: 170, height: 170)
+                                                .padding(8)
+                                                .background(Color.white)
+                                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                                            Spacer()
+                                        }
+                                        Text(vm.wifiJam.joinUrl).font(.caption2.monospaced()).foregroundStyle(p.textMuted)
+                                    }
                                 }
                                 .padding().frame(maxWidth: .infinity, alignment: .leading)
                                 .background(p.surface).clipShape(RoundedRectangle(cornerRadius: 14))
 
-                                Button("Arrêter la Session Jam") { vm.bleJam.stopHosting() }
+                                Button("Arrêter la Session Jam") { vm.stopFullJamHosting() }
                                     .frame(maxWidth: .infinity).padding()
                                     .background(p.error.opacity(0.2)).foregroundStyle(p.error).clipShape(RoundedRectangle(cornerRadius: 12))
                             } else {
                                 Button("Démarrer la Session Jam") {
-                                    let host = vm.settings.accountPseudo.isEmpty ? UIDevice.current.name : vm.settings.accountPseudo
-                                    vm.bleJam.startHosting(hostName: host, sharedControls: sharedControls)
+                                    vm.startFullJamHosting(sharedControls: sharedControls)
                                 }
                                 .frame(maxWidth: .infinity).padding()
                                 .background(p.accent).foregroundStyle(.black).font(.headline).clipShape(RoundedRectangle(cornerRadius: 12))
@@ -563,6 +579,7 @@ public struct SettingsSheet: View {
                     // Playback & Filtering
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Lecture & Filtrage").font(.headline.bold()).foregroundStyle(p.textPrimary)
+                        Toggle("Clips vidéo portrait en fond", isOn: Binding(get: { vm.settings.canvasVideoEnabled }, set: { v in vm.updateSettings { $0.canvasVideoEnabled = v } })).tint(p.accent)
                         Toggle("Mode hors ligne", isOn: Binding(get: { vm.settings.offlineMode }, set: { v in vm.updateSettings { $0.offlineMode = v } })).tint(p.accent)
                         Toggle("Masquer le contenu explicite", isOn: Binding(get: { vm.settings.hideExplicit }, set: { v in vm.updateSettings { $0.hideExplicit = v } })).tint(p.accent)
                         Toggle("Saut d'intro intelligent", isOn: Binding(get: { vm.settings.introSkipEnabled }, set: { v in vm.updateSettings { $0.introSkipEnabled = v } })).tint(p.accent)
@@ -591,26 +608,68 @@ public struct SettingsSheet: View {
                         }
                     }
 
-                    // Cloud Account Sync (Android / Windows / iOS)
+                    // Bidirectional Cloud Account Sync (Create, Login, Pull & Push Android / Windows / iOS)
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Compte MARVIN (Synchro Android & PC)").font(.headline.bold()).foregroundStyle(p.textPrimary)
+                        Text("Compte MARVIN (Synchro Android, PC & iPhone)").font(.headline.bold()).foregroundStyle(p.textPrimary)
                         if !vm.settings.accountPseudo.isEmpty {
-                            Text("Connecté en tant que \(vm.settings.accountPseudo)").font(.caption).foregroundStyle(p.success)
-                        }
-                        TextField("Pseudo", text: $syncPseudo).padding(10).background(p.surface).clipShape(RoundedRectangle(cornerRadius: 10))
-                        SecureField("Mot de passe", text: $syncPassword).padding(10).background(p.surface).clipShape(RoundedRectangle(cornerRadius: 10))
-                        Button {
-                            syncing = true
-                            Task {
-                                let ok = await vm.syncCloudAccount(pseudo: syncPseudo, password: syncPassword)
-                                syncing = false
-                                vm.showToast(ok ? "Playlists synchronisées !" : "Compte introuvable ou mot de passe incorrect")
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("Connecté : \(vm.settings.accountPseudo)").font(.subheadline.weight(.bold)).foregroundStyle(p.success)
+                                if let code = vm.lastRecoveryCode {
+                                    Text("Code de secours : \(code)").font(.caption.monospaced()).foregroundStyle(p.accent)
+                                }
+                                HStack(spacing: 8) {
+                                    Button {
+                                        syncing = true
+                                        Task {
+                                            let ok = await vm.pushCloudAccountNow()
+                                            syncing = false
+                                            vm.showToast(ok ? "Playlists envoyées sur tous vos appareils" : "Échec de synchronisation")
+                                        }
+                                    } label: {
+                                        Text(syncing ? "Envoi…" : "Synchroniser (Push)")
+                                            .font(.caption.weight(.bold)).frame(maxWidth: .infinity).padding(10)
+                                            .background(p.accent).foregroundStyle(.black).clipShape(RoundedRectangle(cornerRadius: 10))
+                                    }.disabled(syncing)
+                                    Button("Déconnexion") { vm.logoutCloudAccount() }
+                                        .font(.caption.weight(.bold)).padding(10)
+                                        .background(p.error.opacity(0.2)).foregroundStyle(p.error).clipShape(RoundedRectangle(cornerRadius: 10))
+                                }
                             }
-                        } label: {
-                            Text(syncing ? "Synchronisation…" : "Importer mon compte MARVIN")
-                                .font(.subheadline.weight(.bold)).frame(maxWidth: .infinity).padding(12)
-                                .background(p.accent).foregroundStyle(.black).clipShape(RoundedRectangle(cornerRadius: 10))
-                        }.disabled(syncing || syncPseudo.isEmpty || syncPassword.isEmpty)
+                            .padding(12).background(p.surface).clipShape(RoundedRectangle(cornerRadius: 12))
+                        } else {
+                            TextField("Pseudo", text: $syncPseudo)
+                                .textInputAutocapitalization(.never)
+                                .padding(10).background(p.surface).clipShape(RoundedRectangle(cornerRadius: 10))
+                            SecureField("Mot de passe", text: $syncPassword)
+                                .padding(10).background(p.surface).clipShape(RoundedRectangle(cornerRadius: 10))
+                            HStack(spacing: 8) {
+                                Button {
+                                    syncing = true
+                                    Task {
+                                        let ok = await vm.syncCloudAccount(pseudo: syncPseudo, password: syncPassword)
+                                        syncing = false
+                                        vm.showToast(ok ? "Compte synchronisé !" : "Compte introuvable ou mot de passe incorrect")
+                                    }
+                                } label: {
+                                    Text(syncing ? "…" : "Se connecter")
+                                        .font(.subheadline.weight(.bold)).frame(maxWidth: .infinity).padding(11)
+                                        .background(p.accent).foregroundStyle(.black).clipShape(RoundedRectangle(cornerRadius: 10))
+                                }.disabled(syncing || syncPseudo.isEmpty || syncPassword.isEmpty)
+
+                                Button {
+                                    syncing = true
+                                    Task {
+                                        let ok = await vm.createCloudAccount(pseudo: syncPseudo, password: syncPassword)
+                                        syncing = false
+                                        vm.showToast(ok ? "Compte créé et synchronisé !" : "Impossible de créer le compte")
+                                    }
+                                } label: {
+                                    Text("Créer")
+                                        .font(.subheadline.weight(.bold)).padding(.horizontal, 18).padding(.vertical, 11)
+                                        .background(p.surface).foregroundStyle(p.textPrimary).clipShape(RoundedRectangle(cornerRadius: 10))
+                                }.disabled(syncing || syncPseudo.count < 3 || syncPassword.count < 6)
+                            }
+                        }
                     }
 
                     Text("MARVIN v15.0.0 · iOS Native")

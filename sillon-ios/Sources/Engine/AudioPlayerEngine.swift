@@ -103,14 +103,22 @@ public final class AudioPlayerEngine: NSObject, ObservableObject {
     @Published public var liveRadioNowPlaying: String? = nil
     @Published public var sleepRemainingSec: Int = 0
     @Published public var sleepAtEndOfTrack: Bool = false
+    @Published public var activeRouteKey: String = "speaker"
+    @Published public var activeRouteName: String = "Haut-parleur"
+    @Published public var activeAudioProfile: AudioDeviceProfile = AudioDeviceProfile()
 
     public var onTrackEnded: (() -> Void)?
     public var onCrossfadeTrigger: (() -> Void)?
     public var onRemoteNext: (() -> Void)?
     public var onRemotePrev: (() -> Void)?
+    public var onAudioRouteChanged: ((String, String) -> Void)?
 
     private var activePlayer = AVPlayer()
     private var standbyPlayer = AVPlayer()
+    private let dspEngine = LocalDspAudioEngine()
+    private var usingDspEngine: Bool = false
+    private var dspTimer: Timer?
+    private var routeObserver: NSObjectProtocol?
     private var timeObserver: Any?
     private var endObserver: NSObjectProtocol?
     private var metadataOutput: AVPlayerItemMetadataOutput?
@@ -124,6 +132,67 @@ public final class AudioPlayerEngine: NSObject, ObservableObject {
         super.init()
         configureAudioSession()
         configureRemoteCommands()
+        let r = LocalDspAudioEngine.currentAudioRouteInfo()
+        activeRouteKey = r.key
+        activeRouteName = r.name
+        dspEngine.onEnded = { [weak self] in
+            Task { @MainActor in
+                guard let self else { return }
+                self.stopDspTimer()
+                if self.sleepAtEndOfTrack {
+                    self.sleepAtEndOfTrack = false
+                    self.pause()
+                    return
+                }
+                self.onTrackEnded?()
+            }
+        }
+        routeObserver = NotificationCenter.default.addObserver(
+            forName: AVAudioSession.routeChangeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                guard let self else { return }
+                let info = LocalDspAudioEngine.currentAudioRouteInfo()
+                self.activeRouteKey = info.key
+                self.activeRouteName = info.name
+                self.onAudioRouteChanged?(info.key, info.name)
+            }
+        }
+    }
+
+    public func applyAudioProfile(_ profile: AudioDeviceProfile) {
+        activeAudioProfile = profile
+        dspEngine.applyProfile(profile)
+    }
+
+    private func startDspTimer() {
+        dspTimer?.invalidate()
+        dspTimer = Timer.scheduledTimer(withTimeInterval: 0.35, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, self.usingDspEngine, self.isPlaying else { return }
+                let cur = self.dspEngine.currentTimeSec
+                let dur = self.dspEngine.durationSec
+                self.currentTimeSec = cur
+                if dur > 0 { self.durationSec = dur }
+                if self.activeCrossfadeSec > 0,
+                   let tr = self.currentTrack,
+                   !tr.isLiveRadio, !tr.isPodcast,
+                   !self.sleepAtEndOfTrack,
+                   dur > Double(self.activeCrossfadeSec + 6),
+                   (dur - cur) <= Double(self.activeCrossfadeSec),
+                   self.crossfadeTriggeredForTrackId != tr.id {
+                    self.crossfadeTriggeredForTrackId = tr.id
+                    self.onCrossfadeTrigger?()
+                }
+            }
+        }
+    }
+
+    private func stopDspTimer() {
+        dspTimer?.invalidate()
+        dspTimer = nil
     }
 
     private func configureAudioSession() {
@@ -163,7 +232,9 @@ public final class AudioPlayerEngine: NSObject, ObservableObject {
 
     public func setPlaybackSpeed(_ speed: Double) {
         playbackRate = Float(max(0.75, min(2.0, speed)))
-        if isPlaying && currentTrack?.isLiveRadio != true {
+        if usingDspEngine {
+            dspEngine.setRate(playbackRate)
+        } else if isPlaying && currentTrack?.isLiveRadio != true {
             activePlayer.rate = playbackRate
         }
         updateNowPlayingInfo()
@@ -174,6 +245,29 @@ public final class AudioPlayerEngine: NSObject, ObservableObject {
     }
 
     public func play(track: TrackItem, url: URL, resumeSec: Double = 0, crossfadeInSec: Double = 0) {
+        stopDspTimer()
+        let wantsDsp = url.isFileURL && !track.isLiveRadio && (activeAudioProfile.eqEnabled || activeAudioProfile.normalizeVolume)
+        if wantsDsp {
+            detachObservers()
+            activePlayer.pause()
+            standbyPlayer.pause()
+            if dspEngine.loadAndPlay(fileURL: url, startSec: resumeSec, profile: activeAudioProfile, rate: playbackRate) {
+                usingDspEngine = true
+                currentTrack = track
+                liveRadioNowPlaying = nil
+                crossfadeTriggeredForTrackId = ""
+                currentTimeSec = resumeSec
+                durationSec = max(dspEngine.durationSec, Double(track.durationSec))
+                isPlaying = true
+                isLoading = false
+                startDspTimer()
+                updateNowPlayingInfo()
+                return
+            }
+        }
+        usingDspEngine = false
+        dspEngine.stop()
+
         let useCrossfade = crossfadeInSec > 0.4 && isPlaying && !track.isLiveRadio
         let targetPlayer: AVPlayer
         if useCrossfade {
@@ -231,15 +325,25 @@ public final class AudioPlayerEngine: NSObject, ObservableObject {
     }
 
     public func pause() {
-        activePlayer.pause()
+        if usingDspEngine {
+            dspEngine.pause()
+            stopDspTimer()
+        } else {
+            activePlayer.pause()
+        }
         isPlaying = false
         updateNowPlayingInfo()
     }
 
     public func resume() {
-        activePlayer.play()
-        if currentTrack?.isLiveRadio != true {
-            activePlayer.rate = playbackRate
+        if usingDspEngine {
+            dspEngine.resume()
+            startDspTimer()
+        } else {
+            activePlayer.play()
+            if currentTrack?.isLiveRadio != true {
+                activePlayer.rate = playbackRate
+            }
         }
         isPlaying = true
         updateNowPlayingInfo()
@@ -252,8 +356,12 @@ public final class AudioPlayerEngine: NSObject, ObservableObject {
     public func seek(to seconds: Double) {
         guard currentTrack?.isLiveRadio != true else { return }
         let clamped = max(0, seconds)
-        let cm = CMTime(seconds: clamped, preferredTimescale: 600)
-        activePlayer.seek(to: cm)
+        if usingDspEngine {
+            dspEngine.seek(to: clamped)
+        } else {
+            let cm = CMTime(seconds: clamped, preferredTimescale: 600)
+            activePlayer.seek(to: cm)
+        }
         currentTimeSec = clamped
         updateNowPlayingInfo()
     }

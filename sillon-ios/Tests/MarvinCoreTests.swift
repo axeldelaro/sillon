@@ -55,11 +55,32 @@ final class MarvinCoreTests: XCTestCase {
         XCTAssertEqual(eps[0].durationSec, 750)
     }
 
-    func testVaultCryptoRoundTrip() {
+    func testVaultCryptoAndBip340Schnorr() {
         let key = MarvinVaultCrypto.deriveKey(password: "secret123", salt: Data("0123456789abcdef".utf8), iterations: 1_000)
         let box = MarvinVaultCrypto.encryptBox(key32: key, plaintext: Data("bonjour marvin".utf8), aad: "lib:test")
         let plain = MarvinVaultCrypto.decryptBox(key32: key, b64: box, aad: "lib:test")
         XCTAssertEqual(plain, Data("bonjour marvin".utf8))
         XCTAssertNil(MarvinVaultCrypto.decryptBox(key32: key, b64: box, aad: "wrong"))
+
+        // BIP-340 Test Vector #0 (privkey = 0x00..03 -> known x-only pubkey)
+        var priv = Data(repeating: 0, count: 32)
+        priv[31] = 3
+        let pub = Secp256k1Schnorr.pubkeyHex(privKey32: priv)
+        XCTAssertEqual(pub, "f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9")
+        let msg = Data(repeating: 0, count: 32)
+        let aux = Data(repeating: 0, count: 32)
+        let sig = Secp256k1Schnorr.signHex(msg32: msg, privKey32: priv, auxRand32: aux)
+        XCTAssertEqual(sig?.count, 128)
+        XCTAssertEqual(sig, "e907831f80848d1069a5371b402410364bdf1c5f8307b0084c55f1ce2dca821525f66a4a85ea8b71e482a74f382d2ce5ebeee8fdb2172f477df4900d310536c0")
+    }
+
+    func testEq10BandsAndWifiQrCode() {
+        XCTAssertEqual(EqPreset.allCases.count, 9)
+        XCTAssertEqual(EqPreset.freqHz.count, 10)
+        for preset in EqPreset.allCases {
+            XCTAssertEqual(preset.bandsDb.count, 10)
+        }
+        let qr = WifiJamServer.generateQRCode(from: "http://192.168.1.25:54321/jam/abc123")
+        XCTAssertNotNil(qr)
     }
 }

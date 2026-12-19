@@ -53,6 +53,7 @@ targets:
         NSBluetoothAlwaysUsageDescription: "MARVIN utilise le Bluetooth pour découvrir et synchroniser les Sessions Jam à proximité sans Wi-Fi ni compte."
         NSBluetoothPeripheralUsageDescription: "MARVIN diffuse votre Session Jam en Bluetooth aux téléphones proches."
         NSLocalNetworkUsageDescription: "MARVIN utilise le réseau local pour les Sessions Jam collaboratives."
+        NSMicrophoneUsageDescription: "MARVIN utilise le microphone pour reconnaître un titre musical autour de vous."
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
 

@@ -3,72 +3,97 @@ import SwiftUI
 public struct NowPlayingSheet: View {
     @EnvironmentObject var vm: MarvinViewModel
     @Environment(\.dismiss) private var dismiss
-    @State private var activeTab: Int = 0 // 0=Player, 1=Lyrics, 2=Queue, 3=Audio
+    @State private var activeTab: Int = 0 // 0=Player, 1=Lyrics, 2=Queue, 3=Audio & EQ
 
     public var body: some View {
         let p = vm.palette
-        VStack(spacing: 16) {
-            Capsule()
-                .fill(p.textMuted.opacity(0.4))
-                .frame(width: 40, height: 5)
-                .padding(.top, 10)
-
-            Picker("", selection: $activeTab) {
-                Text(vm.isEnglish ? "Player" : "Lecteur").tag(0)
-                Text(vm.isEnglish ? "Lyrics" : "Paroles").tag(1)
-                Text(vm.isEnglish ? "Queue" : "File").tag(2)
-                Text("Audio").tag(3)
-            }
-            .pickerStyle(.segmented)
-            .padding(.horizontal, 16)
-
-            if activeTab == 0 {
-                playerPane(p)
-            } else if activeTab == 1 {
-                lyricsPane(p)
-            } else if activeTab == 2 {
-                queuePane(p)
-            } else {
-                audioControlsPane(p)
-            }
-            Spacer(minLength: 0)
-        }
-        .background(
+        ZStack {
             LinearGradient(colors: [p.topGlow, p.canvas], startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
-        )
+
+            if activeTab == 0, vm.settings.canvasVideoEnabled, let cUrl = vm.canvasVideoUrl {
+                CanvasVideoPlayerView(url: cUrl)
+                    .ignoresSafeArea()
+                    .opacity(0.65)
+                LinearGradient(
+                    colors: [.black.opacity(0.45), .black.opacity(0.25), .black.opacity(0.88)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .ignoresSafeArea()
+            }
+
+            VStack(spacing: 14) {
+                Capsule()
+                    .fill(p.textMuted.opacity(0.45))
+                    .frame(width: 40, height: 5)
+                    .padding(.top, 10)
+
+                Picker("", selection: $activeTab) {
+                    Text(vm.isEnglish ? "Player" : "Lecteur").tag(0)
+                    Text(vm.isEnglish ? "Lyrics" : "Paroles").tag(1)
+                    Text(vm.isEnglish ? "Queue" : "File").tag(2)
+                    Text("Audio & EQ").tag(3)
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal, 16)
+
+                if activeTab == 0 {
+                    playerPane(p)
+                } else if activeTab == 1 {
+                    lyricsPane(p)
+                } else if activeTab == 2 {
+                    queuePane(p)
+                } else {
+                    audioControlsPane(p)
+                }
+                Spacer(minLength: 0)
+            }
+        }
     }
 
     @ViewBuilder
     private func playerPane(_ p: MarvinThemePalette) -> some View {
         if let track = vm.currentTrack {
+            let hasCanvas = vm.settings.canvasVideoEnabled && vm.canvasVideoUrl != nil
             VStack(spacing: 18) {
-                ArtworkView(urlString: track.thumbnailUrl, size: 280, cornerRadius: 20)
-                    .shadow(color: .black.opacity(0.45), radius: 22, y: 10)
-                    .padding(.top, 8)
+                if hasCanvas {
+                    Spacer(minLength: 90)
+                } else {
+                    ArtworkView(urlString: track.thumbnailUrl, size: 270, cornerRadius: 20)
+                        .shadow(color: .black.opacity(0.45), radius: 22, y: 10)
+                        .padding(.top, 8)
+                }
 
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(vm.player.liveRadioNowPlaying ?? track.title)
                             .font(.title3.bold())
-                            .foregroundStyle(p.textPrimary)
+                            .foregroundStyle(hasCanvas ? .white : p.textPrimary)
                             .lineLimit(2)
                         Text(track.artist)
                             .font(.subheadline)
-                            .foregroundStyle(p.textSecondary)
+                            .foregroundStyle(hasCanvas ? Color.white.opacity(0.78) : p.textSecondary)
                             .lineLimit(1)
                     }
                     Spacer()
                     if !track.isLiveRadio {
+                        Button {
+                            vm.updateSettings { $0.canvasVideoEnabled.toggle() }
+                        } label: {
+                            Image(systemName: vm.settings.canvasVideoEnabled ? "film.fill" : "film")
+                                .font(.title3)
+                                .foregroundStyle(vm.settings.canvasVideoEnabled ? p.accent : p.textSecondary)
+                        }
                         Button { vm.toggleFavorite(track) } label: {
                             Image(systemName: vm.isFavorite(track) ? "heart.fill" : "heart")
                                 .font(.title2)
-                                .foregroundStyle(vm.isFavorite(track) ? p.accent : p.textSecondary)
+                                .foregroundStyle(vm.isFavorite(track) ? p.accent : (hasCanvas ? .white : p.textSecondary))
                         }
                         Button { vm.downloadTrackOffline(track) } label: {
                             Image(systemName: SmartOfflineCache.shared.isCached(track) ? "checkmark.circle.fill" : "arrow.down.circle")
                                 .font(.title2)
-                                .foregroundStyle(SmartOfflineCache.shared.isCached(track) ? p.success : p.textSecondary)
+                                .foregroundStyle(SmartOfflineCache.shared.isCached(track) ? p.success : (hasCanvas ? .white : p.textSecondary))
                         }
                     }
                 }
@@ -92,9 +117,9 @@ public struct NowPlayingSheet: View {
                         )
                         .tint(p.accent)
                         HStack {
-                            Text(formatSec(vm.player.currentTimeSec)).font(.caption2.monospacedDigit()).foregroundStyle(p.textMuted)
+                            Text(formatSec(vm.player.currentTimeSec)).font(.caption2.monospacedDigit()).foregroundStyle(hasCanvas ? .white.opacity(0.8) : p.textMuted)
                             Spacer()
-                            Text(formatSec(vm.player.durationSec)).font(.caption2.monospacedDigit()).foregroundStyle(p.textMuted)
+                            Text(formatSec(vm.player.durationSec)).font(.caption2.monospacedDigit()).foregroundStyle(hasCanvas ? .white.opacity(0.8) : p.textMuted)
                         }
                     }
                     .padding(.horizontal, 22)
@@ -105,28 +130,29 @@ public struct NowPlayingSheet: View {
                     Button { vm.toggleShuffle() } label: {
                         Image(systemName: "shuffle")
                             .font(.title3)
-                            .foregroundStyle(vm.shuffleEnabled ? p.accent : p.textSecondary)
+                            .foregroundStyle(vm.shuffleEnabled ? p.accent : (hasCanvas ? .white.opacity(0.85) : p.textSecondary))
                     }
                     Button { vm.playPrevious() } label: {
-                        Image(systemName: "backward.fill").font(.title).foregroundStyle(p.textPrimary)
+                        Image(systemName: "backward.fill").font(.title).foregroundStyle(hasCanvas ? .white : p.textPrimary)
                     }
                     Button { vm.player.togglePlayPause() } label: {
                         Image(systemName: vm.player.isPlaying ? "pause.fill" : "play.fill")
                             .font(.title)
-                            .foregroundStyle(p.isDark ? Color.black : Color.white)
+                            .foregroundStyle(hasCanvas ? Color.black : (p.isDark ? Color.black : Color.white))
                             .frame(width: 66, height: 66)
-                            .background(p.textPrimary)
+                            .background(hasCanvas ? Color.white : p.textPrimary)
                             .clipShape(Circle())
                     }
                     Button { vm.playNext() } label: {
-                        Image(systemName: "forward.fill").font(.title).foregroundStyle(p.textPrimary)
+                        Image(systemName: "forward.fill").font(.title).foregroundStyle(hasCanvas ? .white : p.textPrimary)
                     }
                     Button { vm.cycleRepeat() } label: {
                         Image(systemName: vm.repeatMode == 2 ? "repeat.1" : "repeat")
                             .font(.title3)
-                            .foregroundStyle(vm.repeatMode > 0 ? p.accent : p.textSecondary)
+                            .foregroundStyle(vm.repeatMode > 0 ? p.accent : (hasCanvas ? .white.opacity(0.85) : p.textSecondary))
                     }
                 }
+                .padding(.bottom, 12)
             }
         }
     }
@@ -181,8 +207,116 @@ public struct NowPlayingSheet: View {
 
     @ViewBuilder
     private func audioControlsPane(_ p: MarvinThemePalette) -> some View {
+        let prof = vm.player.activeAudioProfile
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
+                // Active Audio Output Profile Header
+                HStack {
+                    Label(vm.player.activeRouteName, systemImage: "headphones")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(p.accent)
+                    Spacer()
+                    Toggle("Égaliseur 10 bandes", isOn: Binding(
+                        get: { prof.eqEnabled },
+                        set: { val in vm.updateActiveAudioProfile { $0.eqEnabled = val } }
+                    ))
+                    .labelsHidden()
+                    .tint(p.accent)
+                }
+                .padding(12)
+                .background(p.surface)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+
+                // 9 Studio EQ Presets
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        ForEach(EqPreset.allCases) { preset in
+                            let active = prof.preset == preset
+                            Button {
+                                vm.updateActiveAudioProfile {
+                                    $0.eqEnabled = preset != .flat
+                                    $0.preset = preset
+                                    if preset != .custom {
+                                        $0.bandsDb = preset.bandsDb
+                                        $0.bassBoost = preset.defaultBassBoost
+                                    }
+                                }
+                            } label: {
+                                Text(preset.label(en: vm.isEnglish))
+                                    .font(.caption.weight(.bold))
+                                    .padding(.horizontal, 11).padding(.vertical, 7)
+                                    .background(active ? p.accent : p.surface)
+                                    .foregroundStyle(active ? .black : p.textPrimary)
+                                    .clipShape(Capsule())
+                            }
+                        }
+                    }
+                }
+
+                // 10-Band Frequency Sliders (31 Hz .. 16 kHz)
+                VStack(spacing: 6) {
+                    ForEach(0..<10, id: \.self) { idx in
+                        HStack(spacing: 10) {
+                            Text(EqPreset.freqLabels[idx])
+                                .font(.caption2.monospacedDigit())
+                                .foregroundStyle(p.textSecondary)
+                                .frame(width: 30, alignment: .leading)
+                            Slider(
+                                value: Binding(
+                                    get: { Double(idx < prof.bandsDb.count ? prof.bandsDb[idx] : 0) },
+                                    set: { val in
+                                        vm.updateActiveAudioProfile {
+                                            $0.eqEnabled = true
+                                            $0.preset = .custom
+                                            if $0.bandsDb.count < 10 { $0.bandsDb = EqPreset.flat.bandsDb }
+                                            $0.bandsDb[idx] = Float(val)
+                                        }
+                                    }
+                                ),
+                                in: -12...12,
+                                step: 0.5
+                            )
+                            .tint(p.accent)
+                            Text(String(format: "%+.0f dB", idx < prof.bandsDb.count ? prof.bandsDb[idx] : 0))
+                                .font(.caption2.monospacedDigit())
+                                .foregroundStyle(p.textMuted)
+                                .frame(width: 44, alignment: .trailing)
+                        }
+                    }
+                }
+                .padding(12)
+                .background(p.surface)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+
+                // Bass Boost & Volume Normalization
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text("Renforcement des basses").font(.subheadline.weight(.semibold)).foregroundStyle(p.textPrimary)
+                        Spacer()
+                        Text("\(Int(prof.bassBoost * 100)) %").font(.caption.monospacedDigit()).foregroundStyle(p.accent)
+                    }
+                    Slider(
+                        value: Binding(
+                            get: { Double(prof.bassBoost) },
+                            set: { val in vm.updateActiveAudioProfile { $0.eqEnabled = true; $0.bassBoost = Float(val) } }
+                        ),
+                        in: 0...1
+                    ).tint(p.accent)
+
+                    Toggle(isOn: Binding(
+                        get: { prof.normalizeVolume },
+                        set: { val in vm.updateActiveAudioProfile { $0.normalizeVolume = val } }
+                    )) {
+                        VStack(alignment: .leading) {
+                            Text("Normalisation du volume").font(.subheadline.weight(.semibold)).foregroundStyle(p.textPrimary)
+                            Text("Niveau homogène entre tous les titres").font(.caption).foregroundStyle(p.textSecondary)
+                        }
+                    }.tint(p.accent)
+                }
+                .padding(12)
+                .background(p.surface)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+
                 // Playback Speed (0.75x - 2.0x)
                 VStack(alignment: .leading, spacing: 8) {
                     Text(vm.isEnglish ? "Playback speed" : "Vitesse de lecture").font(.headline).foregroundStyle(p.textPrimary)

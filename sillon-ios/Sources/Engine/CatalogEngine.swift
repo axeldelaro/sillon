@@ -376,15 +376,30 @@ public actor CatalogEngine {
             return (hit.url, hit.videoId)
         }
 
-        // 1. Resolve YouTube videoId via InnerTube search
+        // 1. Resolve YouTube videoId via InnerTube search (IOS -> ANDROID_VR -> Piped fallback)
         let query = "\(track.artist) \(track.title) official audio"
-        if let videoId = await searchInnerTubeVideoId(query: query, targetDuration: track.durationSec),
-           let audioUrl = await resolveInnerTubeAudioUrl(videoId: videoId) {
-            streamCache[track.matchKey] = (audioUrl, videoId, Date().addingTimeInterval(900))
-            return (audioUrl, videoId)
+        if let videoId = await searchInnerTubeVideoId(query: query, targetDuration: track.durationSec) {
+            if let audioUrl = await resolveInnerTubeAudioUrl(videoId: videoId) {
+                streamCache[track.matchKey] = (audioUrl, videoId, Date().addingTimeInterval(900))
+                return (audioUrl, videoId)
+            }
+            if let pipedUrl = await MultiSourceStreamResolver.shared.resolvePipedFallbackAudio(videoId: videoId) {
+                streamCache[track.matchKey] = (pipedUrl, videoId, Date().addingTimeInterval(900))
+                return (pipedUrl, videoId)
+            }
         }
 
-        // 2. Graceful fallback to Deezer preview if InnerTube temporarily rate-limits
+        // 2. Full-length native SoundCloud v2 audio (progressive MP3 / HLS AAC, skips 30s Go+ snips)
+        if let scUrl = await MultiSourceStreamResolver.shared.resolveSoundCloudFullAudio(
+            artist: track.artist,
+            title: track.title,
+            targetDurationSec: track.durationSec
+        ) {
+            streamCache[track.matchKey] = (scUrl, nil, Date().addingTimeInterval(900))
+            return (scUrl, nil)
+        }
+
+        // 3. Last-resort fallback to Deezer preview ONLY if all full-length sources fail
         if !track.previewUrl.isEmpty, let u = URL(string: track.previewUrl) {
             return (u, nil)
         }

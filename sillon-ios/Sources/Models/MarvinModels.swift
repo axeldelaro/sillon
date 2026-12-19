@@ -452,4 +452,6 @@ public struct AppSettings: Codable {
     public var offlineMode: Bool = false
     public var excludedTastePlaylistIds: [String] = []
     public var accountPseudo: String = ""
+    public var canvasVideoEnabled: Bool = true
+    public var audioDeviceProfiles: [String: AudioDeviceProfile] = [:]
 }

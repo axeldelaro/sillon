@@ -8,6 +8,8 @@ public enum ActiveSheet: String, Identifiable {
     case wrapped
     case jam
     case settings
+    case recognize
+    case importPlaylist
     public var id: String { rawValue }
 }
 
@@ -15,12 +17,13 @@ public struct RootView: View {
     @EnvironmentObject var vm: MarvinViewModel
     @State private var selectedTab: Int = 0
     @State private var activeSheet: ActiveSheet? = nil
+    @State private var showDrivingMode: Bool = false
 
     public var body: some View {
         let p = vm.palette
         ZStack(alignment: .bottom) {
             TabView(selection: $selectedTab) {
-                HomeTabView(activeSheet: $activeSheet)
+                HomeTabView(activeSheet: $activeSheet, showDrivingMode: $showDrivingMode)
                     .tabItem { Label(vm.isEnglish ? "Home" : "Accueil", systemImage: "house.fill") }
                     .tag(0)
 
@@ -28,7 +31,7 @@ public struct RootView: View {
                     .tabItem { Label(vm.isEnglish ? "Explore" : "Explorer", systemImage: "magnifyingglass") }
                     .tag(1)
 
-                PlaylistsTabView()
+                PlaylistsTabView(activeSheet: $activeSheet)
                     .tabItem { Label("Playlists", systemImage: "music.note.list") }
                     .tag(2)
 
@@ -70,7 +73,12 @@ public struct RootView: View {
             case .wrapped: WrappedSheet()
             case .jam: JamSheet()
             case .settings: SettingsSheet()
+            case .recognize: AudioRecognitionSheet()
+            case .importPlaylist: PlaylistImportSheet()
             }
+        }
+        .fullScreenCover(isPresented: $showDrivingMode) {
+            DrivingModeSheet()
         }
     }
 }
