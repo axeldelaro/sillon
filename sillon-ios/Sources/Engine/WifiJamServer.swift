@@ -131,7 +131,7 @@ public final class WifiJamServer: ObservableObject {
         return Data(header.utf8) + body
     }
 
-    public static func generateQRCode(from string: String) -> UIImage? {
+    nonisolated public static func generateQRCode(from string: String) -> UIImage? {
         let context = CIContext()
         let filter = CIFilter.qrCodeGenerator()
         filter.message = Data(string.utf8)
@@ -142,7 +142,7 @@ public final class WifiJamServer: ObservableObject {
         return UIImage(cgImage: cg)
     }
 
-    public static func localWifiIPv4() -> String? {
+    nonisolated public static func localWifiIPv4() -> String? {
         var ifaddr: UnsafeMutablePointer<ifaddrs>?
         guard getifaddrs(&ifaddr) == 0, let first = ifaddr else { return nil }
         defer { freeifaddrs(ifaddr) }
@@ -161,7 +161,7 @@ public final class WifiJamServer: ObservableObject {
         return nil
     }
 
-    private static func guestPageHtml() -> String {
+    nonisolated private static func guestPageHtml() -> String {
         """
         <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
         <title>MARVIN Jam</title>
