@@ -1,16 +1,14 @@
-﻿# MARVIN v8.2.1 — Android arm64 & Windows
+﻿# MARVIN v15.4.1 — Android arm64 & Windows
 
-Distribution des binaires pré-compilés (**Android `.apk`** et **Windows `.exe`**) via **GitHub Releases** (aucune compilation sur GitHub).
+Distribution des binaires pré-compilés (**Android `.apk`** et **Windows `.exe`**) via **GitHub Releases**.
 
-## Téléchargements (`v8.2.1`)
+## Téléchargements (`v15.4.1`)
 
 - **Portail de téléchargement** : https://axeldelaro.github.io/sillon/
-- **Release GitHub `v8.2.1` (Android arm64)** : https://github.com/axeldelaro/sillon/releases/tag/v8.2.1
-- **Release GitHub `v7.2.0` (Windows & Universel)** : https://github.com/axeldelaro/sillon/releases/tag/v7.2.0
+- **Dernière Release GitHub (`v15.4.1`)** : https://github.com/axeldelaro/sillon/releases/latest
 
 | Plateforme | Fichier | Détails |
 | :--- | :--- | :--- |
-| **Android (Recommandé — v8.2.1)** | `Marvin-arm64.apk` (`65,04 Mo`) | Version `arm64-v8a` (`v8.2.1`) : **Android Auto & interfaces de bord Peugeot Partner / Renault** (recherche directe multi-sources classée par pertinence — bibliothèque hors ligne + catalogue en ligne — file d'attente active, contrôles Favori / Aléatoire / Répéter / Radio similaire / Téléchargement hors ligne, navigation par artiste / album / téléchargements / genres / recherches récentes, AVRCP 1.4+ complet), **Cockpit Mode Conduite** avec recherche directe texte & vocale + file + accès rapide, et **import simple par copier-coller de lien** sans aucune limite de transfert. |
-| **Windows (Pack complet — v7.2.0)** | `Marvin-Windows-Complet.zip` (`82,03 Mo`) | Pack portable prêt à décompresser (`Marvin.exe v7.2.0` + dossier `tools/` complet). |
-| **Windows (Exécutable seul — v7.2.0)** | `Marvin.exe` (`22,93 Mo`) | Mise à jour directe de l'application bureau Windows (`v7.2.0`). |
-| **Android (Universel — v7.2.0)** | `Marvin-universal.apk` (`106,33 Mo`) | Version `arm64-v8a` + `armeabi-v7a` pour smartphones 32 bits plus anciens. |
+| **Android (Recommandé — v15.4.1)** | `Marvin-arm64.apk` | Version `arm64-v8a` prête pour Android 17 : streaming anti-coupure 30 s (`&range=`), file persistante jusqu'à 5 000 titres, mélange équilibré anti-boucle, stabilité bibliothèque/pochettes, Android Auto, Mode Conduite, Égaliseur 10 bandes & Session Jam. |
+| **Windows (Pack complet — v15.4.1)** | `Marvin-Windows-Complet.zip` | Pack portable prêt à décompresser (`Marvin.exe v15.4.1` + dossier `tools/` complet). |
+| **Windows (Exécutable seul — v15.4.1)** | `Marvin.exe` | Mise à jour directe de l'application bureau Windows (`v15.4.1`). |
